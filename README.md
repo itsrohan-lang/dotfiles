@@ -78,7 +78,7 @@ dotfiles/
 ### 1. Clone the repository
 
 ```sh
-git clone <your-repo-url> ~/dotfiles
+git clone https://github.com/itsrohan-lang/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ```
 
