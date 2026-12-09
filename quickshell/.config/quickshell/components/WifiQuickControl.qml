@@ -10,7 +10,13 @@ Item {
     implicitHeight: wifiLabel.implicitHeight
 
     property var wifi: null
+    property var ethernet: null
     property var services: []
+    property var connectedWifi: null
+    property var connectedEthernet: null
+    property string networkInterface: ""
+    property real downloadMbps: 0
+    property real uploadMbps: 0
     readonly property bool opened: Theme.activePanel === "wifi"
     property string password: ""
     property var pendingService: null
@@ -28,11 +34,19 @@ Item {
     function parseTech(text) {
         const lines = text.split("\n")
         let current = null
+        function store(tech) {
+            if (!tech)
+                return
+            if (tech.type === "wifi")
+                root.wifi = tech
+            else if (tech.type === "ethernet")
+                root.ethernet = tech
+        }
+
         for (const raw of lines) {
             const line = raw.trim()
             if (line.startsWith("/net/connman/technology/")) {
-                if (current && current.type === "wifi")
-                    root.wifi = current
+                store(current)
                 current = { type: line.split("/").pop(), powered: false, connected: false }
             } else if (current && line.includes("=")) {
                 const pivot = line.indexOf("=")
@@ -46,8 +60,7 @@ Item {
                     current.connected = value === "True"
             }
         }
-        if (current && current.type === "wifi")
-            root.wifi = current
+        store(current)
     }
 
     function parseServices(text) {
@@ -66,6 +79,30 @@ Item {
             })
         }
         root.services = result.filter(s => s.id.startsWith("wifi_"))
+        root.connectedWifi = result.find(s => s.id.startsWith("wifi_") && s.connected) ?? null
+        root.connectedEthernet = result.find(s => s.id.startsWith("ethernet_") && s.connected) ?? null
+    }
+
+    function parseNetworkRate(line) {
+        try {
+            const result = JSON.parse(line)
+            root.networkInterface = result.interface || ""
+            root.downloadMbps = Math.max(0, Number(result.downloadMbps) || 0)
+            root.uploadMbps = Math.max(0, Number(result.uploadMbps) || 0)
+        } catch (error) {
+            console.warn("Network monitor: could not parse interface rates")
+        }
+    }
+
+    function formatSpeed(value) {
+        if (value >= 1000)
+            return (value / 1000).toFixed(2) + " Gbps"
+        return value.toFixed(1) + " Mbps"
+    }
+
+    function startSpeedTest() {
+        speedTest.opened = true
+        speedTest.startTest()
     }
 
     function toggleWifi() {
@@ -143,6 +180,22 @@ Item {
         onExited: refreshTimer.start()
     }
 
+    Process {
+        id: networkRateProc
+        running: true
+        command: ["python3", Theme.quickshellDir + "/network-speed-monitor.py"]
+        stdout: SplitParser {
+            onRead: line => root.parseNetworkRate(line)
+        }
+        onExited: networkRateRestart.start()
+    }
+
+    Timer {
+        id: networkRateRestart
+        interval: 2000
+        onTriggered: networkRateProc.running = true
+    }
+
     Timer {
         id: refreshTimer
         interval: 500
@@ -151,8 +204,12 @@ Item {
 
     Text {
         id: wifiLabel
-        text: root.wifi && root.wifi.connected ? "󰤨" : "󰤭"
-        color: root.wifi && root.wifi.connected ? Theme.cyan : Theme.muted
+        text: root.wifi
+            ? (root.wifi.connected ? "󰤨" : "󰤭")
+            : "\uf0e8"
+        color: root.wifi
+            ? (root.wifi.connected ? Theme.cyan : Theme.muted)
+            : (root.ethernet && root.ethernet.connected ? Theme.cyan : Theme.muted)
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSize
         font.bold: true
@@ -174,7 +231,7 @@ Item {
         anchorItem: wifiLabel
         anchorOffsetX: wifiLabel.width / 2 - panelWidth / 2
         panelWidth: 350
-        panelHeight: Math.min(content.implicitHeight + 32, 520)
+        panelHeight: Math.min(content.implicitHeight + 32, 580)
         onCloseRequested: {
             root.pendingService = null
             Theme.closePanels()
@@ -195,7 +252,7 @@ Item {
                     RowLayout {
                         width: content.width
                         Text {
-                            text: "Wi-Fi"
+                            text: root.wifi ? "Wi-Fi" : "Ethernet"
                             color: Theme.fg
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSize
@@ -203,15 +260,105 @@ Item {
                         }
                         Item { Layout.fillWidth: true }
                         ToggleSwitch {
+                            visible: root.wifi !== null
                             checked: root.wifi ? root.wifi.powered : false
                             enabled: root.wifi !== null
                             onToggled: root.toggleWifi()
                         }
                     }
 
+                    Rectangle {
+                        visible: root.networkInterface.length > 0
+                        width: content.width
+                        implicitHeight: speedSummary.implicitHeight + 16
+                        color: Theme.bg
+                        border.width: 1
+                        border.color: Theme.border
+
+                        Column {
+                            id: speedSummary
+                            anchors.fill: parent
+                            anchors.margins: 8
+                            spacing: 6
+
+                            RowLayout {
+                                width: parent.width
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: root.connectedWifi
+                                        ? root.connectedWifi.name
+                                        : (root.connectedEthernet ? "Ethernet" : "Internet connection")
+                                    color: Theme.fg
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 11
+                                    font.bold: true
+                                    elide: Text.ElideRight
+                                }
+                                Text {
+                                    text: root.networkInterface
+                                    color: Theme.muted
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 10
+                                }
+                            }
+
+                            RowLayout {
+                                width: parent.width
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: "↓ " + root.formatSpeed(root.downloadMbps)
+                                    color: Theme.cyan
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 11
+                                }
+                                Text {
+                                    text: "↑ " + root.formatSpeed(root.uploadMbps)
+                                    color: Theme.green
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 11
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        width: content.width
+                        height: 34
+                        color: speedTestHover.hovered ? Theme.surfaceHover : Theme.bg
+                        border.width: 1
+                        border.color: Theme.cyan
+                        opacity: root.networkInterface.length > 0 ? 1 : 0.5
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "Run Cloudflare speed test"
+                            color: Theme.cyan
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 11
+                            font.bold: true
+                        }
+
+                        HoverHandler { id: speedTestHover }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: root.networkInterface.length > 0
+                            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onClicked: root.startSpeedTest()
+                        }
+                    }
+
                     Text {
-                        visible: !root.wifi
-                        text: "Wi-Fi technology unavailable"
+                        visible: !root.wifi && !root.ethernet
+                        text: "No wired or Wi-Fi technology detected"
+                        color: Theme.muted
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 11
+                    }
+
+                    Text {
+                        visible: !root.wifi && root.ethernet && !root.ethernet.connected
+                        text: "Ethernet is disconnected"
                         color: Theme.muted
                         font.family: Theme.fontFamily
                         font.pixelSize: 11
@@ -330,8 +477,13 @@ Item {
                                 }
                             }
                         }
+
                     }
                 }
             }
         }
+
+    SpeedTest {
+        id: speedTest
     }
+}

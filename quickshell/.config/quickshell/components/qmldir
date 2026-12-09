@@ -26,6 +26,8 @@ VolumeOSD 1.0 VolumeOSD.qml
 BrightnessOSD 1.0 BrightnessOSD.qml
 NetworkControl 1.0 NetworkControl.qml
 WifiQuickControl 1.0 WifiQuickControl.qml
+Speedometer 1.0 Speedometer.qml
+SpeedTest 1.0 SpeedTest.qml
 BatteryWidget 1.0 BatteryWidget.qml
 UserProfile 1.0 UserProfile.qml
 ProfilePicturePicker 1.0 ProfilePicturePicker.qml
