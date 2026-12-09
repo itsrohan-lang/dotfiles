@@ -9,6 +9,8 @@ RowLayout {
 
     property int cpuUsage: 0
     property int memUsage: 0
+    property int memUsedKb: 0
+    property int memTotalKb: 0
     property int swapUsage: 0
     property var coreUsages: []
     property var appUsage: []
@@ -59,8 +61,17 @@ RowLayout {
         const available = parts[1] || 0
         const swapTotal = parts[2] || 0
         const swapFree = parts[3] || 0
+        root.memTotalKb = total
+        root.memUsedKb = Math.max(0, total - available)
         root.memUsage = Math.round(100 * (total - available) / total)
         root.swapUsage = swapTotal > 0 ? Math.round(100 * (swapTotal - swapFree) / swapTotal) : 0
+    }
+
+    function formatMemory(kilobytes) {
+        const megabytes = kilobytes / 1024
+        return megabytes >= 1024
+            ? (megabytes / 1024).toFixed(2) + " GB"
+            : Math.round(megabytes) + " MB"
     }
 
     function parseApps(text) {
@@ -248,6 +259,33 @@ RowLayout {
                         visible: root.panelMode === "ram"
                         width: content.width
                         spacing: 7
+
+                        Text {
+                            text: "RAM used: " + root.formatMemory(root.memUsedKb)
+                                + " / " + root.formatMemory(root.memTotalKb) + " total"
+                            color: Theme.fg
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 13
+                            font.bold: true
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: 6
+                            color: Theme.border
+                            Rectangle {
+                                width: parent.width * root.memUsage / 100
+                                height: parent.height
+                                color: Theme.cyan
+                            }
+                        }
+
+                        Text {
+                            text: root.memUsage + "% used"
+                            color: Theme.muted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 10
+                        }
 
                         Text {
                             text: "Swap usage: " + root.swapUsage + "%"
