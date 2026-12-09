@@ -71,7 +71,7 @@ When a wallpaper or mode changes:
    - **Quickshell**: `PaletteLoader.reload()` parses `matugen-colors.json` via `ColorScheme.loadColors()`, updating `Theme.*` properties which smoothly animate over `500ms` (`ColorAnimation` with `Easing.InOutQuad`).
    - **Kitty**: `kitty @ set-colors --all --configured "$XDG_CONFIG_HOME/kitty/current-theme.conf"` updates all open Kitty windows (enabled by `allow_remote_control yes` in `kitty.conf`).
    - **MangoWM**: `mmsg dispatch reload_config` re-reads `config.conf` and its trailing `source=~/.config/mango/matugen-colors.conf`, updating window borders, tab bars, title message bars, and jump labels.
-   - **Neovim**: `nvim/.config/nvim/lua/plugins/matugen.lua` watches `colors/matugen.lua` with `vim.uv.new_fs_event()` and runs `vim.cmd("colorscheme matugen")` automatically.
+   - **Neovim**: `nvim/.config/nvim/lua/plugins/ui.lua` loads `colors/matugen.lua` (falling back to `onedark`), keeps floating/editor backgrounds transparent, syncs `lualine` and Telescope highlights on `ColorScheme`, and watches `colors/matugen.lua` with `vim.uv.new_fs_event()` for live reloads.
    - **Fuzzel**: Reads `~/.config/fuzzel/fuzzel.ini` on each invocation.
 
 ---

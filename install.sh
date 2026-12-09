@@ -146,6 +146,29 @@ uninstall_file() {
     fi
 }
 
+prune_stale_links() {
+    local pkg_dir="$1"
+
+    while IFS= read -r -d '' src_dir; do
+        local rel_dir="${src_dir#"${pkg_dir}/"}"
+        local target_dir="${TARGET_HOME}/${rel_dir}"
+        [ -d "${target_dir}" ] || continue
+
+        while IFS= read -r -d '' dst; do
+            local target
+            target="$(readlink "${dst}")"
+            case "${target}" in
+                "${pkg_dir}/"*)
+                    if [ ! -e "${target}" ]; then
+                        run_cmd rm -f "${dst}"
+                        log "prune stale: ${dst}"
+                    fi
+                    ;;
+            esac
+        done < <(find "${target_dir}" -type l -print0 | sort -z)
+    done < <(find "${pkg_dir}" -mindepth 2 -maxdepth 2 -type d -print0 | sort -z)
+}
+
 process_package() {
     local pkg="$1"
     local pkg_dir="${DOTFILES_DIR}/${pkg}"
@@ -153,6 +176,8 @@ process_package() {
         printf 'Unknown package: %s\n' "${pkg}" >&2
         exit 1
     fi
+
+    prune_stale_links "${pkg_dir}"
 
     while IFS= read -r -d '' src; do
         local rel="${src#"${pkg_dir}/"}"
