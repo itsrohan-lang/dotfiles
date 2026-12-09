@@ -252,6 +252,7 @@ PopupWindow {
 
                 KeybindsControl {
                     width: content.width
+                    onKeyboardRequested: root.opened = false
                 }
             }
         }

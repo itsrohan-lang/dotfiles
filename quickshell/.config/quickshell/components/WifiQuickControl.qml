@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 
@@ -76,6 +77,16 @@ Item {
         }
         root.pendingService = service
         root.password = ""
+        passwordFocusTimer.restart()
+    }
+
+    Timer {
+        id: passwordFocusTimer
+        interval: 80
+        onTriggered: {
+            if (root.opened && root.pendingService !== null)
+                passwordInput.forceActiveFocus()
+        }
     }
 
     function connectPending() {
@@ -153,26 +164,19 @@ Item {
         }
     }
 
-    PopupWindow {
+    PanelWindow {
         id: popup
+        anchors.top: true
+        anchors.left: true
+        anchors.right: true
+        anchors.bottom: true
+        exclusiveZone: 0
         visible: root.opened
-        grabFocus: true
         color: "transparent"
-        implicitWidth: panel.width
-        implicitHeight: panel.height
-
-        anchor {
-            window: wifiLabel.QsWindow.window
-            adjustment: PopupAdjustment.Slide
-            gravity: Edges.Bottom | Edges.Right
-            onAnchoring: {
-                const pos = wifiLabel.QsWindow.contentItem.mapFromItem(
-                    wifiLabel, wifiLabel.width / 2 - panel.width / 2, wifiLabel.height + 6
-                )
-                popup.anchor.rect.x = Math.max(8, pos.x)
-                popup.anchor.rect.y = pos.y
-            }
-        }
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: root.opened
+            ? WlrKeyboardFocus.Exclusive
+            : WlrKeyboardFocus.None
 
         Shortcut {
             sequence: "Escape"
@@ -183,8 +187,18 @@ Item {
             }
         }
 
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {
+                root.pendingService = null
+                root.opened = false
+            }
+        }
+
         Rectangle {
             id: panel
+            x: root.opened ? Theme.anchoredPopupX(wifiLabel, wifiLabel.width / 2 - width / 2, width, popup.width) : 8
+            y: Theme.barHeight + 6
             width: 350
             height: Math.min(content.implicitHeight + 32, 520)
             radius: 0
@@ -193,6 +207,10 @@ Item {
             border.color: Theme.border
             opacity: root.opened ? 1 : 0
             scale: root.opened ? 1 : 0.96
+
+            MouseArea {
+                anchors.fill: parent
+            }
 
             Behavior on opacity {
                 NumberAnimation { duration: Theme.animationNormal; easing.type: Easing.OutCubic }
@@ -328,6 +346,12 @@ Item {
                                 text: root.password
                                 onTextChanged: root.password = text
                                 clip: true
+                                focus: root.pendingService !== null
+                                Keys.onReturnPressed: root.connectPending()
+                                Keys.onEscapePressed: {
+                                    root.pendingService = null
+                                    root.opened = false
+                                }
                             }
                             Rectangle {
                                 width: 70

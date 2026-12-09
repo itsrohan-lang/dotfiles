@@ -12,6 +12,23 @@ Item {
     property var binds: []
     property bool opened: false
     property string query: ""
+    signal keyboardRequested()
+
+    onOpenedChanged: {
+        if (opened) {
+            root.query = ""
+            focusTimer.restart()
+        }
+    }
+
+    Timer {
+        id: focusTimer
+        interval: 150
+        onTriggered: {
+            if (root.opened)
+                search.forceActiveFocus()
+        }
+    }
 
     readonly property var filteredBinds: {
         const needle = root.query.trim().toLowerCase()
@@ -101,9 +118,9 @@ Item {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: {
+                root.keyboardRequested()
                 root.query = ""
                 root.opened = true
-                search.forceActiveFocus()
             }
         }
     }
@@ -118,7 +135,9 @@ Item {
         color: "transparent"
         visible: root.opened
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+        WlrLayershell.keyboardFocus: root.opened
+            ? WlrKeyboardFocus.Exclusive
+            : WlrKeyboardFocus.None
 
         Rectangle {
             anchors.fill: parent
@@ -126,11 +145,20 @@ Item {
             opacity: 0.72
         }
 
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.opened = false
+        }
+
         Item {
             id: dialog
             anchors.centerIn: parent
             width: Math.min(620, parent.width - 40)
             height: Math.min(620, parent.height - 40)
+
+            MouseArea {
+                anchors.fill: parent
+            }
 
             Rectangle {
                 anchors.fill: parent
@@ -197,6 +225,8 @@ Item {
                         font.family: Theme.fontFamily
                         font.pixelSize: 13
                         verticalAlignment: TextInput.AlignVCenter
+                        clip: true
+                        focus: root.opened
                         text: root.query
                         onTextChanged: root.query = text
                         Keys.onEscapePressed: root.opened = false

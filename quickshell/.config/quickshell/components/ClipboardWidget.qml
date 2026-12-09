@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 
@@ -59,7 +60,7 @@ Item {
 
     Timer {
         id: focusTimer
-        interval: 100
+        interval: 150
         onTriggered: {
             if (root.opened)
                 search.forceActiveFocus()
@@ -96,36 +97,40 @@ Item {
         }
     }
 
-    PopupWindow {
+    PanelWindow {
         id: overlay
+        anchors.top: true
+        anchors.left: true
+        anchors.right: true
+        anchors.bottom: true
+        exclusiveZone: 0
         visible: root.opened
-        grabFocus: true
         color: "transparent"
-        implicitWidth: panel.width
-        implicitHeight: panel.height
-
-        anchor {
-            window: root.QsWindow.window
-            adjustment: PopupAdjustment.Slide
-            gravity: Edges.Bottom | Edges.Right
-            onAnchoring: {
-                const pos = root.QsWindow.contentItem.mapFromItem(
-                    root, root.width - panel.width, root.height + 6
-                )
-                overlay.anchor.rect.x = Math.max(8, pos.x)
-                overlay.anchor.rect.y = pos.y
-            }
-        }
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: root.opened
+            ? WlrKeyboardFocus.Exclusive
+            : WlrKeyboardFocus.None
 
         Shortcut { sequence: "Escape"; enabled: root.opened; onActivated: root.opened = false }
 
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.opened = false
+        }
+
         Rectangle {
             id: panel
+            x: root.opened ? Theme.anchoredPopupX(root, root.width - width, width, overlay.width) : 8
+            y: Theme.barHeight + 6
             width: 460
             height: Math.min(560, Math.max(300, content.implicitHeight + 32))
-            color: Theme.surface
+            color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.panelOpacity)
             border.width: 1
             border.color: Theme.border
+
+            MouseArea {
+                anchors.fill: parent
+            }
 
             Column {
                 id: content
@@ -148,6 +153,17 @@ Item {
                             onClicked: root.deleteAll()
                         }
                     }
+                    Text {
+                        text: "×"
+                        color: Theme.muted
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 18
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.opened = false
+                        }
+                    }
                 }
 
                 Rectangle {
@@ -161,11 +177,18 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 9
                         color: Theme.fg
+                        selectionColor: Theme.cyan
                         font.family: Theme.fontFamily
                         font.pixelSize: 11
+                        clip: true
                         text: root.query
                         onTextChanged: root.query = text
                         focus: root.opened
+                        Keys.onEscapePressed: root.opened = false
+                        Keys.onReturnPressed: {
+                            if (root.filteredEntries.length > 0)
+                                root.copyEntry(root.filteredEntries[0])
+                        }
                     }
                     Text { anchors.right: parent.right; anchors.rightMargin: 9; anchors.verticalCenter: parent.verticalCenter; visible: !search.text; text: "Search history…"; color: Theme.muted; font.family: Theme.fontFamily; font.pixelSize: 10 }
                 }
