@@ -168,6 +168,16 @@ BarPopup {
                     color: Theme.border
                 }
 
+                LocationControl {
+                    width: content.width
+                }
+
+                Rectangle {
+                    width: content.width
+                    height: 1
+                    color: Theme.border
+                }
+
                 WallpaperAction {
                     width: content.width
                 }

@@ -118,7 +118,7 @@ Item {
             "--object-path", "/org/freedesktop/Notifications",
             "--method", "org.freedesktop.Notifications.Notify",
             "Battery", "0", "", "Low battery",
-            "Connect the laptop charger.", "[]", "{}", "10000"
+            "Connect the laptop charger.", "[]", "{'urgency': <byte 2>, 'category': <'battery.low'>}", "10000"
         ]
     }
 

@@ -41,9 +41,11 @@ QtObject {
         }
         if (c.tertiary) {
             Theme.tertiary = c.tertiary
-            Theme.green = c.tertiary
-            Theme.yellow = c.tertiary
         }
+        var bgColor = c.background ? Qt.color(c.background) : Theme.bg
+        var isLight = (0.299 * bgColor.r + 0.587 * bgColor.g + 0.114 * bgColor.b) > 0.5
+        Theme.green = isLight ? "#2e7d32" : "#9ece6a"
+        Theme.yellow = isLight ? "#b45309" : "#e0af68"
         if (c.error) Theme.red = c.error
 
         root.ready = true

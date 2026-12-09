@@ -33,108 +33,69 @@ Column {
         }
     }
 
+    Row {
+        width: root.width
+        spacing: 5
+        visible: Notify.items.length > 0
+
+        Repeater {
+            model: Notify.categoryOrder
+
+            Rectangle {
+                required property string modelData
+                readonly property bool selected: Notify.activeFilter === modelData
+                readonly property int count: Notify.countFor(modelData)
+                readonly property var meta: modelData === "all"
+                    ? ({ shortLabel: "All", accent: Theme.primary })
+                    : Notify.categoryMeta(modelData)
+
+                implicitWidth: chipLabel.implicitWidth + 12
+                implicitHeight: 22
+                color: selected
+                    ? Qt.rgba(meta.accent.r, meta.accent.g, meta.accent.b, 0.22)
+                    : Theme.bg
+                border.width: 1
+                border.color: selected ? meta.accent : Theme.border
+
+                Text {
+                    id: chipLabel
+                    anchors.centerIn: parent
+                    text: meta.shortLabel + (count > 0 ? " " + count : "")
+                    color: selected ? meta.accent : (count > 0 ? Theme.fg : Theme.muted)
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 10
+                    font.bold: selected
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Notify.activeFilter = modelData
+                }
+            }
+        }
+    }
+
     Text {
-        visible: Notify.items.length === 0
-        text: "No notifications"
+        readonly property int visibleCount: Notify.filteredItems().length
+        visible: visibleCount === 0
+        text: Notify.items.length === 0 ? "No notifications" : "No notifications in this category"
         color: Theme.muted
         font.family: Theme.fontFamily
         font.pixelSize: 11
     }
 
     Repeater {
-        model: Notify.items
+        model: Notify.filteredItems()
 
-        Rectangle {
+        NotificationCard {
             required property var modelData
 
             width: root.width
-            height: card.implicitHeight + 16
-            radius: 0
-            color: hover.hovered ? Theme.surfaceHover : "transparent"
-            border.width: 1
-            border.color: Theme.border
-
-            Column {
-                id: card
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: 8
-                spacing: 2
-
-                RowLayout {
-                    width: card.width
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: modelData.appName || "Notification"
-                        color: Theme.cyan
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 10
-                        elide: Text.ElideRight
-                    }
-
-                    Text {
-                        text: "×"
-                        color: Theme.muted
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 14
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: modelData.dismiss()
-                        }
-                    }
-                }
-
-                Text {
-                    width: card.width
-                    text: modelData.summary || ""
-                    color: Theme.fg
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 12
-                    font.bold: true
-                    wrapMode: Text.Wrap
-                    visible: text.length > 0
-                }
-
-                Text {
-                    width: card.width
-                    text: modelData.body || ""
-                    color: Theme.muted
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 11
-                    wrapMode: Text.Wrap
-                    maximumLineCount: 4
-                    elide: Text.ElideRight
-                    visible: text.length > 0
-                }
-
-                Row {
-                    spacing: 6
-                    visible: modelData.actions && modelData.actions.length > 0
-
-                    Repeater {
-                        model: modelData.actions || []
-
-                        Text {
-                            required property var modelData
-
-                            text: modelData.text
-                            color: Theme.cyan
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 11
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: modelData.invoke()
-                            }
-                        }
-                    }
-                }
-            }
+            notification: modelData
+            baseColor: hover.hovered ? Theme.surfaceHover : "transparent"
+            showActions: true
+            onCloseClicked: modelData.dismiss()
 
             HoverHandler { id: hover }
         }

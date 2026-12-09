@@ -40,4 +40,7 @@ WallpaperPicker 1.0 WallpaperPicker.qml
 NotificationList 1.0 NotificationList.qml
 NotificationToasts 1.0 NotificationToasts.qml
 Notifications 1.0 Notifications.qml
+NotificationCard 1.0 NotificationCard.qml
+singleton Privacy 1.0 Privacy.qml
+LocationControl 1.0 LocationControl.qml
 ControlCenter 1.0 ControlCenter.qml

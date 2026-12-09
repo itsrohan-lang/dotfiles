@@ -131,6 +131,22 @@ PanelWindow {
         }
 
         Text {
+            visible: Privacy.active
+            Layout.alignment: Qt.AlignVCenter
+            text: Privacy.microphone ? "\uf3c9" : (Privacy.camera ? "\uf03d" : "\uf124")
+            color: Theme.yellow
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontSize
+            font.bold: true
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: controlCenter.toggle()
+            }
+        }
+
+        Text {
             id: dndIndicator
             visible: Notify.dnd
             Layout.alignment: Qt.AlignVCenter

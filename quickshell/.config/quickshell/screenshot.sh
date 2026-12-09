@@ -36,5 +36,5 @@ if command -v gdbus >/dev/null 2>&1; then
         --object-path /org/freedesktop/Notifications \
         --method org.freedesktop.Notifications.Notify \
         "Screenshot" 0 "camera-photo" "$label" \
-        "$body" "[]" "{}" 4000 >/dev/null 2>&1 || true
+        "$body" "[]" "{'category': <'transfer.complete'>}" 4000 >/dev/null 2>&1 || true
 fi

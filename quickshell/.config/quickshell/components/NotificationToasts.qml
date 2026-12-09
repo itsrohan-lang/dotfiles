@@ -1,8 +1,6 @@
 import Quickshell
-import Quickshell.Services.Notifications
 import Quickshell.Wayland
 import QtQuick
-import QtQuick.Layouts
 
 PanelWindow {
     id: root
@@ -13,7 +11,7 @@ PanelWindow {
         top: Theme.barHeight + 8
         right: 8
     }
-    implicitWidth: 340
+    implicitWidth: 350
     implicitHeight: column.implicitHeight
     exclusiveZone: 0
     WlrLayershell.layer: WlrLayer.Overlay
@@ -28,78 +26,16 @@ PanelWindow {
         Repeater {
             model: Notify.toasts
 
-            Rectangle {
+            NotificationCard {
                 id: toast
                 required property var modelData
 
-                readonly property var notification: modelData.notification
-                readonly property bool critical: notification
-                    && notification.urgency === NotificationUrgency.Critical
-
                 width: column.width
-                height: body.implicitHeight + 20
-                radius: 0
-                color: Theme.surface
-                border.width: 1
-                border.color: toast.critical ? Theme.red : Theme.border
-
-                Column {
-                    id: body
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.margins: 10
-                    spacing: 3
-
-                    RowLayout {
-                        width: body.width
-
-                        Text {
-                            Layout.fillWidth: true
-                            text: toast.notification ? (toast.notification.appName || "Notification") : ""
-                            color: toast.critical ? Theme.red : Theme.cyan
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 10
-                            elide: Text.ElideRight
-                        }
-
-                        Text {
-                            text: "×"
-                            color: Theme.muted
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 14
-                        }
-                    }
-
-                    Text {
-                        width: body.width
-                        text: toast.notification ? (toast.notification.summary || "") : ""
-                        color: Theme.fg
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 12
-                        font.bold: true
-                        wrapMode: Text.Wrap
-                        visible: text.length > 0
-                    }
-
-                    Text {
-                        width: body.width
-                        text: toast.notification ? (toast.notification.body || "") : ""
-                        color: Theme.muted
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 11
-                        wrapMode: Text.Wrap
-                        maximumLineCount: 4
-                        elide: Text.ElideRight
-                        visible: text.length > 0
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: Notify.removeToast(toast.modelData.id)
-                }
+                notification: modelData.notification
+                baseColor: Theme.surface
+                clickableCard: true
+                onCardClicked: Notify.removeToast(toast.modelData.id)
+                onCloseClicked: Notify.removeToast(toast.modelData.id)
 
                 Timer {
                     interval: {
