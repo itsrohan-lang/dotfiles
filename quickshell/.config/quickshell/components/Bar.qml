@@ -67,14 +67,6 @@ PanelWindow {
 
         Item { Layout.fillWidth: true }
 
-        MediaPlayer {
-            id: mediaPlayer
-            Layout.alignment: Qt.AlignVCenter
-            onClicked: mediaPanel.toggle()
-        }
-
-        Item { Layout.fillWidth: true }
-
         SystemStats {
             Layout.alignment: Qt.AlignVCenter
         }
@@ -177,6 +169,14 @@ PanelWindow {
             active: controlCenter.opened
             onClicked: controlCenter.toggle()
         }
+    }
+
+    MediaPlayer {
+        id: mediaPlayer
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        z: 1
+        onClicked: mediaPanel.toggle()
     }
 
     ControlCenter {
