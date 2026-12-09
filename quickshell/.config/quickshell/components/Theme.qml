@@ -77,7 +77,7 @@ QtObject {
     readonly property string fontFamily: "JetBrainsMono Nerd Font"
     readonly property int fontSize: 14
 
-    readonly property int barHeight: 32
+    readonly property int barHeight: 40
     readonly property int padding: 10
     readonly property int spacing: 10
     readonly property int animationFast: 120

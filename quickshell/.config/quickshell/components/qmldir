@@ -29,6 +29,7 @@ WifiQuickControl 1.0 WifiQuickControl.qml
 Speedometer 1.0 Speedometer.qml
 SpeedTest 1.0 SpeedTest.qml
 BatteryWidget 1.0 BatteryWidget.qml
+SystemTrayWidget 1.0 SystemTrayWidget.qml
 UserProfile 1.0 UserProfile.qml
 ProfilePicturePicker 1.0 ProfilePicturePicker.qml
 BluetoothControl 1.0 BluetoothControl.qml
