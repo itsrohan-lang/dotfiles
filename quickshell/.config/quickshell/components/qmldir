@@ -4,6 +4,7 @@ singleton PaletteLoader 1.0 PaletteLoader.qml
 singleton Notify 1.0 Notify.qml
 singleton Wallpaper 1.0 Wallpaper.qml
 Bar 1.0 Bar.qml
+BarPopup 1.0 BarPopup.qml
 Workspaces 1.0 Workspaces.qml
 MediaPlayer 1.0 MediaPlayer.qml
 MediaPanel 1.0 MediaPanel.qml

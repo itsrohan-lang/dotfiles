@@ -1,6 +1,5 @@
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 
@@ -12,9 +11,14 @@ Item {
 
     property var wifi: null
     property var services: []
-    property bool opened: false
+    readonly property bool opened: Theme.activePanel === "wifi"
     property string password: ""
     property var pendingService: null
+
+    onOpenedChanged: {
+        if (!opened)
+            root.pendingService = null
+    }
 
     function refresh() {
         techProc.running = true
@@ -157,70 +161,26 @@ Item {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: {
-                root.opened = !root.opened
+                Theme.togglePanel("wifi")
                 if (root.opened)
                     root.refresh()
             }
         }
     }
 
-    PanelWindow {
+    BarPopup {
         id: popup
-        anchors.top: true
-        anchors.left: true
-        anchors.right: true
-        anchors.bottom: true
-        exclusiveZone: 0
-        visible: root.opened
-        color: "transparent"
-        WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: root.opened
-            ? WlrKeyboardFocus.Exclusive
-            : WlrKeyboardFocus.None
-
-        Shortcut {
-            sequence: "Escape"
-            enabled: root.opened
-            onActivated: {
-                root.pendingService = null
-                root.opened = false
-            }
+        opened: root.opened
+        anchorItem: wifiLabel
+        anchorOffsetX: wifiLabel.width / 2 - panelWidth / 2
+        panelWidth: 350
+        panelHeight: Math.min(content.implicitHeight + 32, 520)
+        onCloseRequested: {
+            root.pendingService = null
+            Theme.closePanels()
         }
 
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {
-                root.pendingService = null
-                root.opened = false
-            }
-        }
-
-        Rectangle {
-            id: panel
-            x: root.opened ? Theme.anchoredPopupX(wifiLabel, wifiLabel.width / 2 - width / 2, width, popup.width) : 8
-            y: Theme.barHeight + 6
-            width: 350
-            height: Math.min(content.implicitHeight + 32, 520)
-            radius: 0
-            color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.panelOpacity)
-            border.width: 1
-            border.color: Theme.border
-            opacity: root.opened ? 1 : 0
-            scale: root.opened ? 1 : 0.96
-
-            MouseArea {
-                anchors.fill: parent
-            }
-
-            Behavior on opacity {
-                NumberAnimation { duration: Theme.animationNormal; easing.type: Easing.OutCubic }
-            }
-
-            Behavior on scale {
-                NumberAnimation { duration: Theme.animationNormal; easing.type: Easing.OutCubic }
-            }
-
-            Flickable {
+        Flickable {
                 anchors.fill: parent
                 anchors.margins: 16
                 contentWidth: width
@@ -350,7 +310,7 @@ Item {
                                 Keys.onReturnPressed: root.connectPending()
                                 Keys.onEscapePressed: {
                                     root.pendingService = null
-                                    root.opened = false
+                                    Theme.closePanels()
                                 }
                             }
                             Rectangle {
@@ -375,4 +335,3 @@ Item {
             }
         }
     }
-}

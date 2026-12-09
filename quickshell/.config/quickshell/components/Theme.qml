@@ -10,6 +10,16 @@ QtObject {
     readonly property string mangoConfigFile: xdgConfigDir + "/mango/config.conf"
     readonly property string calendarSyncScript: quickshellDir + "/calendar-sync.py"
 
+    property string activePanel: ""
+
+    function togglePanel(name) {
+        activePanel = (activePanel === name) ? "" : name
+    }
+
+    function closePanels() {
+        activePanel = ""
+    }
+
     function expandHome(path) {
         if (!path)
             return ""

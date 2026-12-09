@@ -15,8 +15,8 @@ RowLayout {
     property int lastCpuIdle: 0
     property int lastCpuTotal: 0
     property var lastCores: ({})
-    property string panelMode: "cpu"
-    property bool panelOpen: false
+    readonly property string panelMode: Theme.activePanel === "ram" ? "ram" : "cpu"
+    readonly property bool panelOpen: Theme.activePanel === "cpu" || Theme.activePanel === "ram"
     property Item popupAnchor: cpuText
 
     function refresh() {
@@ -75,10 +75,7 @@ RowLayout {
     }
 
     function toggle(mode) {
-        const wasOpen = root.panelOpen
-        const oldMode = root.panelMode
-        root.panelMode = mode
-        root.panelOpen = !wasOpen || oldMode !== mode
+        Theme.togglePanel(mode)
     }
 
     Component.onCompleted: refresh()
@@ -162,76 +159,48 @@ RowLayout {
         }
     }
 
-    PopupWindow {
+    BarPopup {
         id: popup
-        visible: root.panelOpen
-        grabFocus: true
-        color: "transparent"
-        implicitWidth: panel.width
-        implicitHeight: panel.height
+        opened: root.panelOpen
+        anchorItem: root.popupAnchor || root
+        anchorOffsetX: (root.popupAnchor ? root.popupAnchor.width : root.width) / 2 - panelWidth / 2
+        panelWidth: 360
+        panelHeight: Math.min(content.implicitHeight + 32, 500)
+        animate: false
+        onCloseRequested: Theme.closePanels()
 
-        anchor {
-            window: root.popupAnchor ? root.popupAnchor.QsWindow.window : root.QsWindow.window
-            adjustment: PopupAdjustment.Slide
-            gravity: Edges.Bottom | Edges.Right
-            onAnchoring: {
-                const contentItem = root.popupAnchor
-                    ? root.popupAnchor.QsWindow.contentItem
-                    : root.QsWindow.contentItem
-                const item = root.popupAnchor || root
-                const pos = contentItem.mapFromItem(item, 0, item.height + 6)
-                popup.anchor.rect.x = Math.max(8, pos.x - panel.width / 2 + item.width / 2)
-                popup.anchor.rect.y = pos.y
-            }
-        }
+        Flickable {
+            anchors.fill: parent
+            anchors.margins: 16
+            contentWidth: width
+            contentHeight: content.implicitHeight
+            clip: true
 
-        Shortcut {
-            sequence: "Escape"
-            enabled: root.panelOpen
-            onActivated: root.panelOpen = false
-        }
+            Column {
+                id: content
+                width: parent.width
+                spacing: 10
 
-        Rectangle {
-            id: panel
-            width: 360
-            height: Math.min(content.implicitHeight + 32, 500)
-            radius: 0
-            color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.panelOpacity)
-            border.width: 1
-            border.color: Theme.border
-
-            Flickable {
-                anchors.fill: parent
-                anchors.margins: 16
-                contentWidth: width
-                contentHeight: content.implicitHeight
-                clip: true
-
-                Column {
-                    id: content
-                    width: parent.width
-                    spacing: 10
-
-                    RowLayout {
-                        width: content.width
-                        Text {
-                            text: root.panelMode === "cpu" ? "CPU cores" : "Memory usage"
-                            color: Theme.fg
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSize
-                            font.bold: true
-                        }
-                        Item { Layout.fillWidth: true }
-                        Text {
-                            text: "×"
-                            color: Theme.muted
-                            font.pixelSize: 20
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: root.panelOpen = false
-                            }
+                RowLayout {
+                    width: content.width
+                    Text {
+                        text: root.panelMode === "cpu" ? "CPU cores" : "Memory usage"
+                        color: Theme.fg
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSize
+                        font.bold: true
+                    }
+                    Item { Layout.fillWidth: true }
+                    Text {
+                        text: "×"
+                        color: Theme.muted
+                        font.pixelSize: 20
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: Theme.closePanels()
                         }
                     }
+                }
 
                     Grid {
                         visible: root.panelMode === "cpu"
@@ -333,4 +302,3 @@ RowLayout {
             }
         }
     }
-}

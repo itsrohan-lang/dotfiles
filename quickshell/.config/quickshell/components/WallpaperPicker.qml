@@ -98,6 +98,7 @@ PanelWindow {
 
     onOpenedChanged: {
         if (opened) {
+            Theme.closePanels()
             Wallpaper.refresh()
             root.query = ""
             root.selectedIndex = 0

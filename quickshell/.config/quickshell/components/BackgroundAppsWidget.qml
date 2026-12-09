@@ -7,7 +7,7 @@ Item {
     id: root
     implicitWidth: appLabel.implicitWidth
     implicitHeight: appLabel.implicitHeight
-    property bool opened: false
+    readonly property bool opened: Theme.activePanel === "apps"
     property var apps: []
 
     function refresh() {
@@ -78,57 +78,26 @@ Item {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: {
-                root.opened = !root.opened
+                Theme.togglePanel("apps")
                 if (root.opened)
                     root.refresh()
             }
         }
     }
 
-    PopupWindow {
+    BarPopup {
         id: popup
-        visible: root.opened
-        grabFocus: true
-        color: "transparent"
-        implicitWidth: panel.width
-        implicitHeight: panel.height
+        opened: root.opened
+        anchorItem: root
+        anchorOffsetX: root.width - panelWidth / 2
+        panelWidth: 390
+        panelHeight: Math.min(list.implicitHeight + 54, 520)
+        onCloseRequested: Theme.closePanels()
 
-        anchor {
-            window: root.QsWindow.window
-            adjustment: PopupAdjustment.Slide
-            gravity: Edges.Bottom | Edges.Right
-            onAnchoring: {
-                const pos = root.QsWindow.contentItem.mapFromItem(
-                    root, root.width - panel.width / 2, root.height + 6
-                )
-                popup.anchor.rect.x = Math.max(8, pos.x)
-                popup.anchor.rect.y = pos.y
-            }
-        }
-
-        Shortcut {
-            sequence: "Escape"
-            enabled: root.opened
-            onActivated: root.opened = false
-        }
-
-        Rectangle {
-            id: panel
-            width: 390
-            height: Math.min(list.implicitHeight + 54, 520)
-            color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.panelOpacity)
-            border.width: 1
-            border.color: Theme.border
-            opacity: root.opened ? 1 : 0
-            scale: root.opened ? 1 : 0.96
-
-            Behavior on opacity { NumberAnimation { duration: Theme.animationNormal } }
-            Behavior on scale { NumberAnimation { duration: Theme.animationNormal } }
-
-            Column {
-                anchors.fill: parent
-                anchors.margins: 16
-                spacing: 8
+        Column {
+            anchors.fill: parent
+            anchors.margins: 16
+            spacing: 8
 
                 RowLayout {
                     width: parent.width
@@ -217,4 +186,3 @@ Item {
             }
         }
     }
-}

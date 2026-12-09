@@ -4,11 +4,15 @@ import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Layouts
 
-PopupWindow {
+BarPopup {
     id: root
 
-    required property Item anchorItem
-    property bool opened: false
+    opened: Theme.activePanel === "profile"
+    anchorOffsetX: 0
+    panelWidth: 280
+    panelHeight: content.implicitHeight + 32
+    onCloseRequested: Theme.closePanels()
+
     property string uptime: "Loading…"
     property string storage: "Loading…"
     property string actionMessage: ""
@@ -35,7 +39,7 @@ PopupWindow {
     }
 
     function choosePicture() {
-        root.opened = false
+        Theme.closePanels()
         picturePicker.load()
         picturePicker.opened = true
     }
@@ -54,33 +58,8 @@ PopupWindow {
         savePictureProc.running = true
     }
 
-    visible: opened
-    grabFocus: true
-    color: "transparent"
-    implicitWidth: panel.width
-    implicitHeight: panel.height
-
     function toggle() {
-        root.opened = !root.opened
-    }
-
-    anchor {
-        window: root.anchorItem.QsWindow.window
-        adjustment: PopupAdjustment.Slide
-        gravity: Edges.Bottom | Edges.Left
-        onAnchoring: {
-            const pos = root.anchorItem.QsWindow.contentItem.mapFromItem(
-                root.anchorItem, 0, root.anchorItem.height + 6
-            )
-            root.anchor.rect.x = Math.max(8, pos.x)
-            root.anchor.rect.y = pos.y
-        }
-    }
-
-    Shortcut {
-        sequence: "Escape"
-        enabled: root.opened
-        onActivated: root.opened = false
+        Theme.togglePanel("profile")
     }
 
     Component.onCompleted: refreshStats()
@@ -147,7 +126,7 @@ PopupWindow {
             if (code === 0) {
                 root.picture = ""
                 pictureProc.running = true
-                root.opened = true
+                Theme.activePanel = "profile"
             }
         }
     }
@@ -166,38 +145,13 @@ PopupWindow {
         onSelected: root.savePicture(path)
     }
 
-    Rectangle {
-        id: panel
-        width: 280
-        height: content.implicitHeight + 32
-        radius: 0
-        color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.panelOpacity)
-        border.width: 1
-        border.color: Theme.border
-        opacity: root.opened ? 1 : 0
-        scale: root.opened ? 1 : 0.96
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Theme.animationNormal
-                easing.type: Easing.OutCubic
-            }
-        }
-
-        Behavior on scale {
-            NumberAnimation {
-                duration: Theme.animationNormal
-                easing.type: Easing.OutCubic
-            }
-        }
-
-        Column {
-            id: content
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: 16
-            spacing: 10
+    Column {
+        id: content
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: 16
+        spacing: 10
 
             RowLayout {
                 width: content.width
@@ -255,7 +209,7 @@ PopupWindow {
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: root.opened = false
+                        onClicked: Theme.closePanels()
                     }
                 }
             }
@@ -405,5 +359,4 @@ PopupWindow {
                 font.pixelSize: 10
             }
         }
-    }
 }

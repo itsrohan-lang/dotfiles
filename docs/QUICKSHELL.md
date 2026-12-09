@@ -8,7 +8,7 @@ Entry point: [`quickshell/.config/quickshell/shell.qml`](../quickshell/.config/q
 
 | Singleton | File | Purpose |
 | :--- | :--- | :--- |
-| `Theme` | `Theme.qml` | Design tokens (`fontFamily`, `fontSize: 14`, `barHeight: 32`, `barOpacity`, `panelOpacity`, animation durations), animated semantic colors (Tokyo Night fallback), and portable XDG/home path helpers (`homeDir`, `xdgConfigDir`, `quickshellDir`, `mangoConfigFile`, `calendarSyncScript`, `expandHome()`). |
+| `Theme` | `Theme.qml` | Design tokens (`fontFamily`, `fontSize: 14`, `barHeight: 32`, `barOpacity`, `panelOpacity`, animation durations), animated semantic colors (Tokyo Night fallback), single-panel state (`activePanel`, `togglePanel()`, `closePanels()`, `anchoredPopupX()`), and portable XDG/home path helpers (`homeDir`, `xdgConfigDir`, `quickshellDir`, `mangoConfigFile`, `calendarSyncScript`, `expandHome()`). |
 | `ColorScheme` | `ColorScheme.qml` | Parses `matugen-colors.json` and maps Material tokens (`background`, `surface`, `surfaceHigh`, `primary`, `secondary`, `tertiary`, `error`, etc.) onto `Theme` properties. |
 | `PaletteLoader` | `PaletteLoader.qml` | Runs `cat` on `~/.config/quickshell/matugen-colors.json` on startup and whenever `reload()` is called. |
 | `Notify` | `Notify.qml` | In-memory notification store (`maxItems: 50`), toast queue, and Do Not Disturb (`dnd`) toggle. |
@@ -18,7 +18,7 @@ Entry point: [`quickshell/.config/quickshell/shell.qml`](../quickshell/.config/q
 
 ## Bar Layout (`Bar.qml`)
 
-Top-anchored `PanelWindow` (`32px` tall, `exclusiveZone: 32`):
+Top-anchored `PanelWindow` (`32px` tall, `exclusiveZone: 32`). Every bar popup uses the shared [`BarPopup.qml`](../quickshell/.config/quickshell/components/BarPopup.qml) (`WlrLayer.Overlay`, `WlrKeyboardFocus.Exclusive`, `y: 4`, click-outside dismissal) bound to `Theme.activePanel` so only one panel is open at a time:
 
 | Position | Component | Details |
 | :--- | :--- | :--- |

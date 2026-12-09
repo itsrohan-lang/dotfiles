@@ -70,10 +70,7 @@ PanelWindow {
         MediaPlayer {
             id: mediaPlayer
             Layout.alignment: Qt.AlignVCenter
-            onClicked: {
-                controlCenter.opened = false
-                mediaPanel.toggle()
-            }
+            onClicked: mediaPanel.toggle()
         }
 
         Item { Layout.fillWidth: true }
@@ -146,10 +143,7 @@ PanelWindow {
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    mediaPanel.opened = false
-                    controlCenter.toggle()
-                }
+                onClicked: controlCenter.toggle()
             }
         }
 
@@ -165,10 +159,7 @@ PanelWindow {
             id: clockWidget
             Layout.alignment: Qt.AlignVCenter
             active: controlCenter.opened
-            onClicked: {
-                mediaPanel.opened = false
-                controlCenter.toggle()
-            }
+            onClicked: controlCenter.toggle()
         }
     }
 

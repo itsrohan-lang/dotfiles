@@ -7,7 +7,7 @@ Item {
     id: root
 
     property bool present: false
-    property bool opened: false
+    readonly property bool opened: Theme.activePanel === "battery"
     property int percent: 0
     property string status: ""
     property string remaining: "Unknown"
@@ -136,66 +136,29 @@ Item {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: {
-                root.opened = !root.opened
+                Theme.togglePanel("battery")
                 if (root.opened)
                     root.appsProc.running = true
             }
         }
     }
 
-    PopupWindow {
+    BarPopup {
         id: popup
-        visible: root.opened
-        grabFocus: true
-        color: "transparent"
-        implicitWidth: panel.width
-        implicitHeight: panel.height
+        opened: root.opened
+        anchorItem: batteryText
+        anchorOffsetX: batteryText.width / 2 - panelWidth / 2
+        panelWidth: 330
+        panelHeight: content.implicitHeight + 32
+        onCloseRequested: Theme.closePanels()
 
-        anchor {
-            window: batteryText.QsWindow.window
-            adjustment: PopupAdjustment.Slide
-            gravity: Edges.Bottom | Edges.Right
-            onAnchoring: {
-                const pos = batteryText.QsWindow.contentItem.mapFromItem(
-                    batteryText, batteryText.width / 2 - panel.width / 2, batteryText.height + 6
-                )
-                popup.anchor.rect.x = Math.max(8, pos.x)
-                popup.anchor.rect.y = pos.y
-            }
-        }
-
-        Shortcut {
-            sequence: "Escape"
-            enabled: root.opened
-            onActivated: root.opened = false
-        }
-
-        Rectangle {
-            id: panel
-            width: 330
-            height: content.implicitHeight + 32
-            radius: 0
-            color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.panelOpacity)
-            border.width: 1
-            border.color: Theme.border
-            opacity: root.opened ? 1 : 0
-            scale: root.opened ? 1 : 0.96
-
-            Behavior on opacity {
-                NumberAnimation { duration: Theme.animationNormal; easing.type: Easing.OutCubic }
-            }
-
-            Behavior on scale {
-                NumberAnimation { duration: Theme.animationNormal; easing.type: Easing.OutCubic }
-            }
-
-            Column {
-                id: content
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: 16
-                spacing: 9
+        Column {
+            id: content
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 16
+            spacing: 9
 
                 RowLayout {
                     width: content.width
@@ -265,5 +228,4 @@ Item {
                 }
             }
         }
-    }
 }

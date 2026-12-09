@@ -35,7 +35,7 @@ dotfiles/
 │   └── CUSTOMIZATION.md       # Fonts, colors, apps, calendar, and theming tweaks
 ├── quickshell/.config/quickshell/
 │   ├── shell.qml              # Entry point, OSDs, IPC handlers, bar
-│   ├── components/            # 42 QML modules & singletons (qmldir)
+│   ├── components/            # 43 QML modules & singletons (qmldir)
 │   ├── calendar-sync.py       # Provider-neutral CalDAV & local event manager
 │   └── *.sh                   # Volume, brightness, wallpaper, theme, screenshot helpers
 ├── mango/.config/mango/

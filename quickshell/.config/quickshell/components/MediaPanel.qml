@@ -3,11 +3,14 @@ import Quickshell.Services.Mpris
 import QtQuick
 import QtQuick.Layouts
 
-PopupWindow {
+BarPopup {
     id: root
 
-    required property Item anchorItem
-    property bool opened: false
+    opened: Theme.activePanel === "media"
+    anchorOffsetX: root.anchorItem.width / 2 - panelWidth / 2
+    panelWidth: 340
+    panelHeight: Math.min(content.implicitHeight + 32, 560)
+    onCloseRequested: Theme.closePanels()
 
     readonly property var players: Mpris.players.values
     readonly property var player: players.find(p => p.isPlaying) ?? players[0] ?? null
@@ -18,7 +21,7 @@ PopupWindow {
         : 0
 
     function toggle() {
-        root.opened = !root.opened
+        Theme.togglePanel("media")
     }
 
     function fmtTime(seconds) {
@@ -26,68 +29,13 @@ PopupWindow {
         return Math.floor(total / 60) + ":" + ("0" + (total % 60)).slice(-2)
     }
 
-    visible: opened
-    grabFocus: true
-    color: "transparent"
-
-    implicitWidth: panel.width
-    implicitHeight: panel.height
-
-    anchor {
-        window: root.anchorItem.QsWindow.window
-        adjustment: PopupAdjustment.Slide
-        gravity: Edges.Bottom | Edges.Right
-
-        onAnchoring: {
-            const win = root.anchorItem.QsWindow.window
-            const pos = root.anchorItem.QsWindow.contentItem.mapFromItem(
-                root.anchorItem,
-                root.anchorItem.width / 2 - panel.width / 2,
-                root.anchorItem.height + 6
-            )
-            root.anchor.rect.x = Math.max(8, Math.min(pos.x, win.width - panel.width - 8))
-            root.anchor.rect.y = pos.y
-        }
-    }
-
-    Shortcut {
-        sequence: "Escape"
-        enabled: root.opened
-        onActivated: root.opened = false
-    }
-
-    Rectangle {
-        id: panel
-        width: 340
-        height: Math.min(content.implicitHeight + 32, 560)
-        radius: 0
-        color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.panelOpacity)
-        border.width: 1
-        border.color: Theme.border
-        opacity: root.opened ? 1 : 0
-        scale: root.opened ? 1 : 0.96
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Theme.animationNormal
-                easing.type: Easing.OutCubic
-            }
-        }
-
-        Behavior on scale {
-            NumberAnimation {
-                duration: Theme.animationNormal
-                easing.type: Easing.OutCubic
-            }
-        }
-
-        Column {
-            id: content
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: 16
-            spacing: 10
+    Column {
+        id: content
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: 16
+        spacing: 10
 
             RowLayout {
                 width: content.width
@@ -111,7 +59,7 @@ PopupWindow {
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: root.opened = false
+                        onClicked: Theme.closePanels()
                     }
                 }
             }
@@ -328,5 +276,4 @@ PopupWindow {
                 elide: Text.ElideRight
             }
         }
-    }
 }

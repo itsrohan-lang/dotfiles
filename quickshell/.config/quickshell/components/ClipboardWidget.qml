@@ -1,6 +1,5 @@
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 
@@ -8,7 +7,7 @@ Item {
     id: root
     implicitWidth: label.implicitWidth
     implicitHeight: label.implicitHeight
-    property bool opened: false
+    readonly property bool opened: Theme.activePanel === "clipboard"
     property string query: ""
     property var entries: []
 
@@ -35,7 +34,7 @@ Item {
     function copyEntry(entry) {
         copyProc.command = ["sh", "-c", "printf '%s' \"$1\" | cliphist decode | wl-copy", "sh", entry]
         copyProc.startDetached()
-        root.opened = false
+        Theme.closePanels()
     }
 
     function deleteEntry(entry) {
@@ -90,108 +89,83 @@ Item {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: {
-                root.opened = !root.opened
+                Theme.togglePanel("clipboard")
                 if (root.opened)
                     root.refresh()
             }
         }
     }
 
-    PanelWindow {
+    BarPopup {
         id: overlay
-        anchors.top: true
-        anchors.left: true
-        anchors.right: true
-        anchors.bottom: true
-        exclusiveZone: 0
-        visible: root.opened
-        color: "transparent"
-        WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: root.opened
-            ? WlrKeyboardFocus.Exclusive
-            : WlrKeyboardFocus.None
+        opened: root.opened
+        anchorItem: root
+        anchorOffsetX: root.width - panelWidth
+        panelWidth: 460
+        panelHeight: Math.min(560, Math.max(300, content.implicitHeight + 32))
+        animate: false
+        onCloseRequested: Theme.closePanels()
 
-        Shortcut { sequence: "Escape"; enabled: root.opened; onActivated: root.opened = false }
-
-        MouseArea {
+        Column {
+            id: content
             anchors.fill: parent
-            onClicked: root.opened = false
-        }
+            anchors.margins: 16
+            spacing: 9
 
-        Rectangle {
-            id: panel
-            x: root.opened ? Theme.anchoredPopupX(root, root.width - width, width, overlay.width) : 8
-            y: Theme.barHeight + 6
-            width: 460
-            height: Math.min(560, Math.max(300, content.implicitHeight + 32))
-            color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.panelOpacity)
-            border.width: 1
-            border.color: Theme.border
-
-            MouseArea {
-                anchors.fill: parent
+            RowLayout {
+                width: parent.width
+                Text { text: "Clipboard history"; color: Theme.fg; font.family: Theme.fontFamily; font.pixelSize: 15; font.bold: true; Layout.fillWidth: true }
+                Text { text: root.entries.length + " items"; color: Theme.muted; font.family: Theme.fontFamily; font.pixelSize: 10 }
+                Text {
+                    text: "Delete all"
+                    color: Theme.red
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 10
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.deleteAll()
+                    }
+                }
+                Text {
+                    text: "×"
+                    color: Theme.muted
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 18
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Theme.closePanels()
+                    }
+                }
             }
 
-            Column {
-                id: content
-                anchors.fill: parent
-                anchors.margins: 16
-                spacing: 9
-
-                RowLayout {
-                    width: parent.width
-                    Text { text: "Clipboard history"; color: Theme.fg; font.family: Theme.fontFamily; font.pixelSize: 15; font.bold: true; Layout.fillWidth: true }
-                    Text { text: root.entries.length + " items"; color: Theme.muted; font.family: Theme.fontFamily; font.pixelSize: 10 }
-                    Text {
-                        text: "Delete all"
-                        color: Theme.red
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 10
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.deleteAll()
-                        }
-                    }
-                    Text {
-                        text: "×"
-                        color: Theme.muted
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 18
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.opened = false
-                        }
+            Rectangle {
+                width: parent.width
+                height: 36
+                color: Theme.bg
+                border.width: 1
+                border.color: Theme.border
+                TextInput {
+                    id: search
+                    anchors.fill: parent
+                    anchors.margins: 9
+                    color: Theme.fg
+                    selectionColor: Theme.cyan
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 11
+                    clip: true
+                    text: root.query
+                    onTextChanged: root.query = text
+                    focus: root.opened
+                    Keys.onEscapePressed: Theme.closePanels()
+                    Keys.onReturnPressed: {
+                        if (root.filteredEntries.length > 0)
+                            root.copyEntry(root.filteredEntries[0])
                     }
                 }
-
-                Rectangle {
-                    width: parent.width
-                    height: 36
-                    color: Theme.bg
-                    border.width: 1
-                    border.color: Theme.border
-                    TextInput {
-                        id: search
-                        anchors.fill: parent
-                        anchors.margins: 9
-                        color: Theme.fg
-                        selectionColor: Theme.cyan
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 11
-                        clip: true
-                        text: root.query
-                        onTextChanged: root.query = text
-                        focus: root.opened
-                        Keys.onEscapePressed: root.opened = false
-                        Keys.onReturnPressed: {
-                            if (root.filteredEntries.length > 0)
-                                root.copyEntry(root.filteredEntries[0])
-                        }
-                    }
-                    Text { anchors.right: parent.right; anchors.rightMargin: 9; anchors.verticalCenter: parent.verticalCenter; visible: !search.text; text: "Search history…"; color: Theme.muted; font.family: Theme.fontFamily; font.pixelSize: 10 }
-                }
+                Text { anchors.right: parent.right; anchors.rightMargin: 9; anchors.verticalCenter: parent.verticalCenter; visible: !search.text; text: "Search history…"; color: Theme.muted; font.family: Theme.fontFamily; font.pixelSize: 10 }
+            }
 
                 Flickable {
                     width: parent.width
@@ -258,7 +232,6 @@ Item {
                 }
             }
         }
-    }
 
     Process { id: deleteProc }
     Process { id: wipeProc }

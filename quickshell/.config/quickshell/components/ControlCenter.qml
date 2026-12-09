@@ -2,83 +2,32 @@ import Quickshell
 import QtQuick
 import QtQuick.Layouts
 
-PopupWindow {
+BarPopup {
     id: root
 
-    required property Item anchorItem
-    property bool opened: false
-
-    visible: opened
-    grabFocus: true
-    color: "transparent"
-
-    implicitWidth: panel.width
-    implicitHeight: panel.height
-
-    anchor {
-        window: root.anchorItem.QsWindow.window
-        adjustment: PopupAdjustment.Slide
-        gravity: Edges.Bottom | Edges.Right
-
-        onAnchoring: {
-            const pos = root.anchorItem.QsWindow.contentItem.mapFromItem(
-                root.anchorItem,
-                root.anchorItem.width - root.width,
-                root.anchorItem.height + 6
-            )
-            root.anchor.rect.x = Math.max(8, pos.x)
-            root.anchor.rect.y = pos.y
-        }
-    }
+    opened: Theme.activePanel === "controlCenter"
+    anchorOffsetX: root.anchorItem.width - panelWidth
+    panelWidth: 400
+    panelHeight: Math.min(content.implicitHeight + 32, 640)
+    onCloseRequested: Theme.closePanels()
 
     function toggle() {
-        root.opened = !root.opened
+        Theme.togglePanel("controlCenter")
     }
 
-    Shortcut {
-        sequence: "Escape"
-        enabled: root.opened
-        onActivated: root.opened = false
-    }
+    Flickable {
+        id: flick
+        anchors.fill: parent
+        anchors.margins: 16
+        contentWidth: width
+        contentHeight: content.implicitHeight
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
 
-    Rectangle {
-        id: panel
-        width: 400
-        height: Math.min(content.implicitHeight + 32, 640)
-        radius: 0
-        color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.panelOpacity)
-        border.width: 1
-        border.color: Theme.border
-        opacity: root.opened ? 1 : 0
-        scale: root.opened ? 1 : 0.96
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Theme.animationNormal
-                easing.type: Easing.OutCubic
-            }
-        }
-
-        Behavior on scale {
-            NumberAnimation {
-                duration: Theme.animationNormal
-                easing.type: Easing.OutCubic
-            }
-        }
-
-        Flickable {
-            id: flick
-            anchors.fill: parent
-            anchors.margins: 16
-            contentWidth: width
-            contentHeight: content.implicitHeight
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-
-            Column {
-                id: content
-                width: flick.width
-                spacing: 12
+        Column {
+            id: content
+            width: flick.width
+            spacing: 12
 
                 RowLayout {
                     width: content.width
@@ -113,7 +62,7 @@ PopupWindow {
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: root.opened = false
+                            onClicked: Theme.closePanels()
                         }
                     }
                 }
@@ -136,7 +85,7 @@ PopupWindow {
 
                 CalendarView {
                     width: content.width
-                    onKeyboardRequested: root.opened = false
+                    onKeyboardRequested: Theme.closePanels()
                 }
 
                 Rectangle {
@@ -147,7 +96,7 @@ PopupWindow {
 
                 CalendarAccountsControl {
                     width: content.width
-                    onKeyboardRequested: root.opened = false
+                    onKeyboardRequested: Theme.closePanels()
                 }
 
                 Rectangle {
@@ -241,7 +190,7 @@ PopupWindow {
 
                 ScreenshotControl {
                     width: content.width
-                    onCaptureRequested: root.opened = false
+                    onCaptureRequested: Theme.closePanels()
                 }
 
                 Rectangle {
@@ -252,10 +201,9 @@ PopupWindow {
 
                 KeybindsControl {
                     width: content.width
-                    onKeyboardRequested: root.opened = false
+                    onKeyboardRequested: Theme.closePanels()
                 }
             }
         }
-    }
 
 }
