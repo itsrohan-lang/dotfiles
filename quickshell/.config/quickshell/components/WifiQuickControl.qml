@@ -101,6 +101,7 @@ Item {
     }
 
     function startSpeedTest() {
+        Theme.closePanels()
         speedTest.opened = true
         speedTest.startTest()
     }

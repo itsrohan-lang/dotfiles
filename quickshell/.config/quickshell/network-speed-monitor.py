@@ -1,7 +1,17 @@
 #!/usr/bin/env python3
 
+import ctypes
 import json
+import os
+import signal
 import time
+
+
+try:
+    ctypes.CDLL("libc.so.6", use_errno=True).prctl(1, signal.SIGTERM)
+except OSError:
+    pass
+_initial_ppid = os.getppid()
 
 
 def default_interface():
@@ -36,6 +46,8 @@ previous = None
 previous_time = time.monotonic()
 
 while True:
+    if os.getppid() != _initial_ppid:
+        break
     current_interface = default_interface()
     try:
         current = counters(current_interface) if current_interface else None

@@ -186,7 +186,7 @@ process_package() {
         else
             install_file "${pkg}" "${src}" "${rel}"
         fi
-    done < <(find "${pkg_dir}" \( -type f -o -type l \) -print0 | sort -z)
+    done < <(find "${pkg_dir}" -not -path '*/__pycache__*' \( -type f -o -type l \) -print0 | sort -z)
 }
 
 while [ "$#" -gt 0 ]; do

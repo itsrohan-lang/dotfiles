@@ -57,8 +57,11 @@ dotfiles/
 │   └── CUSTOMIZATION.md       # Fonts, colors, apps, calendar, and theming tweaks
 ├── quickshell/.config/quickshell/
 │   ├── shell.qml              # Entry point, OSDs, IPC handlers, bar
-│   ├── components/            # 43 QML modules & singletons (qmldir)
+│   ├── components/            # 49 QML modules & singletons (qmldir)
 │   ├── calendar-sync.py       # Provider-neutral CalDAV & local event manager
+│   ├── privacy-location-monitor.py  # Mic, camera, GeoClue/Portal & browser tab monitor
+│   ├── network-speed-monitor.py     # Live interface RX/TX rate stream
+│   ├── internet-speed-test.py       # Cloudflare download/upload speed test runner
 │   └── *.sh                   # Volume, brightness, wallpaper, theme, screenshot helpers
 ├── mango/.config/mango/
 │   ├── config.conf            # MangoWM window rules, animations, layouts, bindings
@@ -90,9 +93,9 @@ dotfiles/
 | **Screenshots & Clipboard** | `grim`, `slurp`, `wl-clipboard` (`wl-paste`, `wl-copy`), `cliphist` | Full/area screenshots (saved + clipboard) and clipboard history |
 | **Network & Bluetooth** | `connman` (`connmanctl`, `connmand` service), BlueZ (via `Quickshell.Bluetooth`) | Wi-Fi/Ethernet panel, Wi-Fi scanning/connection, and Bluetooth toggles |
 | **Network Speed Test** | `python3` (standard library only), internet access to `speed.cloudflare.com` | Live interface throughput and the built-in download/upload test; no separate speed-test CLI is needed |
-| **Location Privacy** | `geoclue`, running system D-Bus (`dbus-monitor`, `busctl`) | Detects app-level GeoClue and desktop-portal location requests; Firefox must use GeoClue and still needs the site permission |
-| **Camera Privacy** | `psmisc` (`fuser`), `procps-ng` (`ps`) | Detects processes with open `/dev/video*` devices |
-| **System & Power** | `power-profiles-daemon` (`powerprofilesctl`), `python3`, `gdbus` | Power profiles, CalDAV calendar sync, and desktop notifications |
+| **Location Privacy** | `geoclue` (optional), D-Bus (`dbus-monitor`, `busctl`), `mmsg` | Detects GeoClue2 & `org.freedesktop.portal.Location` requests and resolves active browser website/tab titles |
+| **Camera Privacy** | PipeWire (`pw-dump`), `/dev/video*` (`/proc/*/fd`), `mmsg` | Detects active `Stream/Input/Video` streams and open `/dev/video*` descriptors with browser website/tab resolution |
+| **System & Power** | `power-profiles-daemon` (`powerprofilesctl`), `python3`, `gdbus`, `libnotify` | Power profiles, CalDAV calendar sync, and desktop/browser notifications (`libnotify.so.4` / `notify-send`) |
 | **Optional Apps** | `flatpak` (`com.bitwarden.desktop`, `org.localsend.localsend_app`), `openrgb` | Control Center app shortcuts and RGB autostart |
 | **Fonts** | `JetBrainsMono Nerd Font`, `Iosevka Nerd Font` | Quickshell UI, Kitty, Fuzzel, and MangoWM bar icons/text |
 
@@ -100,9 +103,9 @@ dotfiles/
 
 - **ConnMan must be running** (`connmand`) for the bar’s Wi-Fi scan, saved-network list, password entry, and Ethernet/Wi-Fi status. A Wi-Fi adapter is optional; without one, the bar uses the Ethernet control.
 - **D-Bus must be running** for ConnMan, GeoClue, and notifications. GeoClue is optional unless location activity notifications are wanted; it is normally D-Bus activated by the system bus.
-- **PipeWire and WirePlumber must be running in the user session** for microphone stream detection. Camera detection requires the device to appear under `/dev/video*`.
+- **PipeWire and WirePlumber must be running in the user session** for microphone and PipeWire camera (`Stream/Input/Video`) stream detection; direct V4L2 camera detection monitors open `/dev/video*` descriptors.
 - The speed test sends about **33 MB per run** to Cloudflare’s public `speed.cloudflare.com` test endpoint. It starts only when the user clicks the test button. Internet access is required.
-- GeoClue can provide network-derived location, but precise GPS requires a supported GNSS receiver and provider setup. Firefox can be configured with `geo.provider.use_geoclue=true`; GeoClue notifications identify the application (such as Firefox), not the individual website. The location toggle controls monitoring, not system-wide access blocking.
+- GeoClue can provide network-derived location, but precise GPS requires a supported GNSS receiver and provider setup. Firefox can be configured with `geo.provider.use_geoclue=true` (and `libnotify` installed or `widget.use-xdg-desktop-portal.notification=1` for browser notifications); browser privacy alerts resolve the active tab/website title from MangoWM when matched. The location toggle controls monitoring, not system-wide access blocking.
 
 ---
 
