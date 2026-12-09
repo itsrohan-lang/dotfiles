@@ -13,6 +13,8 @@ Item {
 
     onOpenedChanged: {
         if (opened) {
+            if (!watchProc.running)
+                watchProc.running = true
             root.query = ""
             root.refresh()
             focusTimer.restart()
@@ -32,7 +34,11 @@ Item {
     }
 
     function copyEntry(entry) {
-        copyProc.command = ["sh", "-c", "printf '%s' \"$1\" | cliphist decode | wl-copy", "sh", entry]
+        copyProc.command = [
+            "sh", "-c",
+            "printf '%s' \"$1\" | cliphist decode | wl-copy >/dev/null 2>&1",
+            "sh", entry
+        ]
         copyProc.startDetached()
         Theme.closePanels()
     }
@@ -63,6 +69,26 @@ Item {
         onTriggered: {
             if (root.opened)
                 search.forceActiveFocus()
+        }
+    }
+
+    Component.onCompleted: {
+        watchProc.running = true
+        root.refresh()
+    }
+
+    Timer {
+        id: watchRestartTimer
+        interval: 2000
+        onTriggered: watchProc.running = true
+    }
+
+    Process {
+        id: watchProc
+        command: [Theme.quickshellDir + "/clipboard-watch.sh"]
+        onExited: function(code) {
+            if (code !== 0)
+                watchRestartTimer.start()
         }
     }
 
@@ -180,48 +206,65 @@ Item {
                         Repeater {
                             model: root.filteredEntries
                             Rectangle {
+                                id: rowItem
                                 required property string modelData
                                 width: list.width
                                 height: 34
                                 color: hover.hovered ? Theme.surfaceHover : "transparent"
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.copyEntry(rowItem.modelData)
+                                }
+
                                 RowLayout {
                                     anchors.fill: parent
                                     anchors.leftMargin: 7
                                     anchors.rightMargin: 7
-                                    spacing: 8
+                                    spacing: 6
                                     Text {
-                                        text: modelData.replace(/^[^\t ]+[\t ]/, "")
+                                        text: rowItem.modelData.replace(/^[^\t ]+[\t ]/, "")
                                         color: Theme.fg
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 10
                                         elide: Text.ElideRight
                                         Layout.fillWidth: true
+                                    }
+                                    Rectangle {
+                                        Layout.preferredWidth: copyLabel.implicitWidth + 10
+                                        Layout.fillHeight: true
+                                        color: "transparent"
+                                        Text {
+                                            id: copyLabel
+                                            anchors.centerIn: parent
+                                            text: "Copy"
+                                            color: Theme.primary
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: 10
+                                        }
                                         MouseArea {
                                             anchors.fill: parent
                                             cursorShape: Qt.PointingHandCursor
-                                            onClicked: root.copyEntry(modelData)
+                                            onClicked: root.copyEntry(rowItem.modelData)
                                         }
                                     }
-                                    Text {
-                                        text: "Copy"
-                                        color: Theme.primary
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 10
-                                        MouseArea {
-                                            anchors.fill: parent
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: root.copyEntry(modelData)
+                                    Rectangle {
+                                        Layout.preferredWidth: deleteLabel.implicitWidth + 10
+                                        Layout.fillHeight: true
+                                        color: "transparent"
+                                        Text {
+                                            id: deleteLabel
+                                            anchors.centerIn: parent
+                                            text: "Delete"
+                                            color: Theme.red
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: 10
                                         }
-                                    }
-                                    Text {
-                                        text: "Delete"
-                                        color: Theme.red
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 10
                                         MouseArea {
                                             anchors.fill: parent
                                             cursorShape: Qt.PointingHandCursor
-                                            onClicked: root.deleteEntry(modelData)
+                                            onClicked: root.deleteEntry(rowItem.modelData)
                                         }
                                     }
                                 }
