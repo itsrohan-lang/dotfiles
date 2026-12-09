@@ -6,6 +6,24 @@ Picking any wallpaper—or switching between dark and light mode—automatically
 
 ---
 
+## Showcase
+
+### Live Walkthrough (Layouts, Control Center, Wallpaper Picker)
+
+![MangoWM and Quickshell Walkthrough](assets/showcase.gif)
+
+> Full 1080p 60fps recording: [assets/showcase.mp4](assets/showcase.mp4)
+
+### Screenshots
+
+| Desktop & Top Bar | Control Center & Calendar |
+| :---: | :---: |
+| ![MangoWM Desktop](assets/screenshots/desktop.png) | ![Quickshell Control Center](assets/screenshots/control-center.png) |
+| **Transparent Kitty & Matugen** | **Matugen Fuzzel Launcher** |
+| ![Transparent Kitty Terminal](assets/screenshots/terminal.png) | ![Fuzzel App Launcher](assets/screenshots/launcher.png) |
+
+---
+
 ## Highlights
 
 - **Dynamic Material You Theming**: Wallpaper picker (`Super + W`) with live Matugen color swatch preview, dark/light mode toggle, and automatic reloading across Quickshell, MangoWM, Kitty, Fuzzel, and Neovim.
@@ -28,6 +46,10 @@ This repository uses a **GNU Stow-compatible** package structure alongside a zer
 dotfiles/
 ├── install.sh                 # Symlink / copy installer with backups and --dry-run
 ├── README.md
+├── assets/                    # README showcase video, GIF preview, and screenshots
+│   ├── showcase.gif           # 2x animated walkthrough preview for README
+│   ├── showcase.mp4           # 1080p60 desktop showcase recording
+│   └── screenshots/           # desktop, control-center, terminal, launcher PNGs
 ├── docs/
 │   ├── ARCHITECTURE.md        # System overview & Matugen theming pipeline
 │   ├── QUICKSHELL.md          # Detailed widget, IPC, and script reference
