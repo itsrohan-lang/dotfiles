@@ -1,0 +1,42 @@
+singleton Theme 1.0 Theme.qml
+singleton ColorScheme 1.0 ColorScheme.qml
+singleton PaletteLoader 1.0 PaletteLoader.qml
+singleton Notify 1.0 Notify.qml
+singleton Wallpaper 1.0 Wallpaper.qml
+Bar 1.0 Bar.qml
+Workspaces 1.0 Workspaces.qml
+MediaPlayer 1.0 MediaPlayer.qml
+MediaPanel 1.0 MediaPanel.qml
+SystemStats 1.0 SystemStats.qml
+ClockWidget 1.0 ClockWidget.qml
+ToggleSwitch 1.0 ToggleSwitch.qml
+CalendarView 1.0 CalendarView.qml
+CalendarEventForm 1.0 CalendarEventForm.qml
+CalendarAccountsControl 1.0 CalendarAccountsControl.qml
+ThemeModeControl 1.0 ThemeModeControl.qml
+LayoutControl 1.0 LayoutControl.qml
+LayoutWidget 1.0 LayoutWidget.qml
+BackgroundAppsWidget 1.0 BackgroundAppsWidget.qml
+ClipboardWidget 1.0 ClipboardWidget.qml
+AppsControl 1.0 AppsControl.qml
+VolumeControl 1.0 VolumeControl.qml
+BrightnessControl 1.0 BrightnessControl.qml
+VolumeOSD 1.0 VolumeOSD.qml
+BrightnessOSD 1.0 BrightnessOSD.qml
+NetworkControl 1.0 NetworkControl.qml
+WifiQuickControl 1.0 WifiQuickControl.qml
+BatteryWidget 1.0 BatteryWidget.qml
+UserProfile 1.0 UserProfile.qml
+ProfilePicturePicker 1.0 ProfilePicturePicker.qml
+BluetoothControl 1.0 BluetoothControl.qml
+DndControl 1.0 DndControl.qml
+WallpaperAction 1.0 WallpaperAction.qml
+PowerProfileControl 1.0 PowerProfileControl.qml
+ScreenshotControl 1.0 ScreenshotControl.qml
+KeybindsControl 1.0 KeybindsControl.qml
+WallpaperControl 1.0 WallpaperControl.qml
+WallpaperPicker 1.0 WallpaperPicker.qml
+NotificationList 1.0 NotificationList.qml
+NotificationToasts 1.0 NotificationToasts.qml
+Notifications 1.0 Notifications.qml
+ControlCenter 1.0 ControlCenter.qml

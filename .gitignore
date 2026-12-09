@@ -1,0 +1,17 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Private / machine-specific Quickshell runtime state
+quickshell/.config/quickshell/calendar-accounts.json
+quickshell/.config/quickshell/calendar-events.json
+quickshell/.config/quickshell/calendar-local-events.json
+quickshell/.config/quickshell/volume-osd.state
+
+# Backups & editor swaps
+*.bak
+*.bak-*
+*.save
+*.swp
+*~
+.DS_Store

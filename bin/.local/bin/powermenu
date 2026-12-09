@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+choice=$(printf "Lock\nLogout\nSuspend\nReboot\nShutdown" | fuzzel --dmenu -p "Power: ")
+case "$choice" in
+  Lock) swaylock -f -c 101119 ;;
+  Logout) loginctl terminate-session "${XDG_SESSION_ID:-self}" ;;
+  Suspend) loginctl suspend ;;
+  Reboot) loginctl reboot ;;
+  Shutdown) loginctl poweroff ;;
+esac
