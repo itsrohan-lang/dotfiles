@@ -18,23 +18,6 @@ Scope {
 
     property bool _cameraPrev: false
     property bool _microphonePrev: false
-    property bool _locationPrev: false
-
-    function appLabel(pids) {
-        if (!pids)
-            return ""
-        var names = []
-        for (var i = 0; i < pids.length; ++i) {
-            var pid = pids[i]
-            var name = ""
-            try {
-                var xhr = new XMLHttpRequest()
-            } catch (e) {}
-            if (name && names.indexOf(name) === -1)
-                names.push(name)
-        }
-        return names.join(", ")
-    }
 
     function setLocationEnabled(enabled) {
         root.locationEnabled = enabled
@@ -42,8 +25,6 @@ Scope {
         if (!enabled) {
             root.location = false
             root.locationApp = ""
-            root._locationPrev = false
-            locationTimer.stop()
         }
     }
 
@@ -58,7 +39,7 @@ Scope {
             body = title + " is using your microphone."
             category = "privacy.microphone"
         } else {
-            body = title + " is using your location."
+            body = title + " is requesting your location."
             category = "privacy.location"
         }
         notifyProc.command = [
@@ -72,6 +53,25 @@ Scope {
             "5000"
         ]
         notifyProc.running = true
+    }
+
+    function handleLocationEvent(line) {
+        var event
+        try {
+            event = JSON.parse(line)
+        } catch (e) {
+            console.warn("Privacy: could not parse location monitor event")
+            return
+        }
+        if (!event || !event.apps || typeof event.apps.length !== "number") {
+            console.warn("Privacy: invalid location monitor event")
+            return
+        }
+
+        root.location = event.apps.length > 0
+        root.locationApp = event.apps.join(", ")
+        if (event.event === "start")
+            root.sendNotification("location", event.app)
     }
 
     function updateFromOutput(text) {
@@ -166,34 +166,25 @@ Scope {
         id: notifyProc
     }
 
-    Timer {
-        id: locationTimer
-        interval: 10000
-        onTriggered: {
-            root.location = false
-            root.locationApp = ""
-            root._locationPrev = false
-        }
-    }
-
     Process {
         id: locationProc
         running: root.locationEnabled
-        command: [
-            "dbus-monitor", "--session",
-            "interface=org.freedesktop.portal.Location"
-        ]
+        command: ["python3", Theme.quickshellDir + "/privacy-location-monitor.py"]
         stdout: SplitParser {
-            onRead: line => {
-                if (line.includes("org.freedesktop.portal.Location")) {
-                    root.location = true
-                    root.locationApp = "Website or application"
-                    if (!root._locationPrev)
-                        root.sendNotification("location", root.locationApp)
-                    root._locationPrev = true
-                    locationTimer.restart()
-                }
-            }
+            onRead: line => root.handleLocationEvent(line)
+        }
+        onExited: {
+            if (root.locationEnabled)
+                locationRestart.start()
+        }
+    }
+
+    Timer {
+        id: locationRestart
+        interval: 2000
+        onTriggered: {
+            if (root.locationEnabled)
+                locationProc.running = true
         }
     }
 }
