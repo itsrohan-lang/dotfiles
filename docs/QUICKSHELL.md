@@ -51,7 +51,7 @@ Scrollable popup anchored below `ClockWidget`, containing:
 9. **`DndControl`** — Toggles `Notify.setDnd()`.
 10. **`WallpaperAction`** — One-click random wallpaper button (`Wallpaper.apply()`).
 11. **`PowerProfileControl`** — Switches `performance`, `balanced`, `power-saver` via `powerprofilesctl`.
-12. **`ScreenshotControl`** — Checks for `grim` and `slurp`; closes the Control Center and captures a selected area after `250ms`.
+12. **`ScreenshotControl`** — Checks for `grim` and `slurp`; closes the Control Center and captures either a **Full** screen or selected **Area** after `250ms` via `screenshot.sh`.
 13. **`KeybindsControl`** — Opens a `620x620` searchable overlay parsing `bind=` entries from `~/.config/mango/config.conf`.
 
 *(Note: `NetworkControl.qml` and `WallpaperControl.qml` are also included in `components/` as reusable Control Center modules for combined Ethernet/Wi-Fi management and a 3-column inline wallpaper grid.)*
@@ -107,6 +107,7 @@ Scrollable popup anchored below `ClockWidget`, containing:
 | `open-wallpaper-picker.sh` | Runs `qs ipc call wallpaper toggle`. |
 | `wallpaper-transition.sh [old] <new>` | Single-restart `swaybg` switch to avoid layer flicker. |
 | `set-theme-mode.sh [dark\|light]` | Writes `theme-mode`, runs `matugen` with the current wallpaper, updates `gsettings` (`org.gnome.desktop.interface color-scheme`), reloads Kitty colors, and reloads MangoWM. |
-| `screenshot-area.sh` | Selects region via `slurp` and saves PNG to `~/Pictures/Screenshots/YYYY-MM-DD_HH-MM-SS.png` using `grim`. |
+| `screenshot.sh [full\|area]` | Captures full screen or `slurp` area via `grim`, saves PNG to `~/Pictures/Screenshots/YYYY-MM-DD_HH-MM-SS.png`, copies to clipboard (`wl-copy`), and sends a notification (`gdbus`). |
+| `screenshot-area.sh` | Compatibility wrapper calling `screenshot.sh area`. |
 | `clipboard-watch.sh` | Ensures `wl-paste --type text --watch cliphist store` is running once per user. |
 | `calendar-sync.py` | CLI helper for `list`, `add`, `remove`, `sync`, `events`, `add-local-event`, `delete-local-event`, and `add-event` (CalDAV Basic Auth + local JSON cache with `0600` file permissions). |

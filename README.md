@@ -14,7 +14,7 @@ Picking any wallpaper—or switching between dark and light mode—automatically
   - **MPRIS Media Bar & Panel**: Inline playback controls and popup panel with album art, seekable progress bar, shuffle, and loop controls.
   - **System Monitors**: Per-core CPU modal, RAM/swap breakdown with top processes, battery status & low-battery alert (`<= 15%`), and a user background-process manager with one-click kill.
   - **Clipboard Manager**: `cliphist` history popup with live search, copy, single-item delete, and wipe-all.
-  - **Quick Settings & Control Center**: Notification center with toast popups and Do Not Disturb, expandable month/week calendar with CalDAV + local event sync, PipeWire volume slider, backlight brightness slider, ConnMan Wi-Fi/Ethernet manager, Bluetooth device manager, `powerprofilesctl` switcher, `grim` + `slurp` area screenshot trigger, and searchable MangoWM keybind viewer.
+  - **Quick Settings & Control Center**: Notification center with toast popups and Do Not Disturb, expandable month/week calendar with CalDAV + local event sync, PipeWire volume slider, backlight brightness slider, ConnMan Wi-Fi/Ethernet manager, Bluetooth device manager, `powerprofilesctl` switcher, `grim` + `slurp` full/area screenshot trigger, and searchable MangoWM keybind viewer.
   - **OSDs & User Profile**: On-screen volume and brightness overlays triggered via `qs ipc`, plus a user profile card with uptime, home storage, profile picture picker, and power actions.
 - **Bundled Wallpapers**: 12 curated wallpapers in `wallpapers/Pictures/walls/` (including the active default `wallhaven-po5ykj.jpg` and avatar `wallhaven-9oe8v8.jpg`).
 
@@ -65,7 +65,7 @@ dotfiles/
 | **Wallpaper & Lock** | `swaybg`, `swaylock` | Wallpaper rendering (`swaybg`) and screen locking |
 | **Terminal & Launcher** | `kitty`, `fuzzel`, `neovim` | Primary terminal, app/power launcher, editor |
 | **Audio & Brightness** | `pipewire`, `wireplumber` (`wpctl`), `brightnessctl` | Volume OSD/controls and screen backlight (falls back to `/sys/class/backlight`) |
-| **Screenshots & Clipboard** | `grim`, `slurp`, `wl-clipboard` (`wl-paste`, `wl-copy`), `cliphist` | Area screenshots and clipboard history |
+| **Screenshots & Clipboard** | `grim`, `slurp`, `wl-clipboard` (`wl-paste`, `wl-copy`), `cliphist` | Full/area screenshots (saved + clipboard) and clipboard history |
 | **Network & Bluetooth** | `connman` (`connmanctl`), BlueZ (via `Quickshell.Bluetooth`) | Wi-Fi/Ethernet panel and Bluetooth toggles |
 | **System & Power** | `power-profiles-daemon` (`powerprofilesctl`), `python3`, `gdbus` | Power profiles, CalDAV calendar sync, low-battery desktop notifications |
 | **Optional Apps** | `flatpak` (`com.bitwarden.desktop`, `org.localsend.localsend_app`), `openrgb` | Control Center app shortcuts and RGB autostart |
@@ -123,7 +123,8 @@ Or install only selected packages:
 | `Alt + Return` | Launch Kitty terminal |
 | `Alt + Space` | Open Fuzzel app launcher |
 | `Super + W` | Toggle Quickshell full-screen Wallpaper Picker |
-| `Print` | Capture area screenshot (`~/Pictures/Screenshots/`) |
+| `Super + S` / `Super + Shift + S` | Capture full / area screenshot (`~/Pictures/Screenshots/` + clipboard) |
+| `Print` | Capture area screenshot (if keyboard has a `Print` key) |
 | `Super + L` | Lock screen (`swaylock`) |
 | `Super + Escape` | Open Fuzzel power menu (`~/.local/bin/powermenu`) |
 | `Super + Tab` | Toggle MangoWM workspace overview |

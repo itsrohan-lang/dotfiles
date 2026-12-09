@@ -6,10 +6,12 @@ import QtQuick.Layouts
 RowLayout {
     id: root
     width: parent ? parent.width : 0
-    spacing: 10
+    spacing: 8
 
-    property bool available: false
+    property bool grimAvailable: false
+    property bool slurpAvailable: false
     property bool taking: false
+    property string pendingMode: "area"
     property string message: ""
     signal captureRequested()
 
@@ -17,11 +19,17 @@ RowLayout {
         detectProc.running = true
     }
 
-    function takeArea() {
-        if (!root.available || root.taking)
+    function take(mode) {
+        if (root.taking)
             return
+        if (mode === "full" && !root.grimAvailable)
+            return
+        if (mode === "area" && (!root.grimAvailable || !root.slurpAvailable))
+            return
+
+        root.pendingMode = mode
         root.taking = true
-        root.message = "Select an area…"
+        root.message = mode === "full" ? "Capturing screen…" : "Select an area…"
         root.captureRequested()
         launchTimer.start()
     }
@@ -30,9 +38,17 @@ RowLayout {
 
     Process {
         id: detectProc
-        command: ["sh", "-c", "command -v grim >/dev/null && command -v slurp >/dev/null"]
-        onExited: function(code) {
-            root.available = (code === 0)
+        command: [
+            "sh", "-c",
+            "printf '%s %s' $(command -v grim >/dev/null 2>&1 && echo 1 || echo 0) $(command -v slurp >/dev/null 2>&1 && echo 1 || echo 0)"
+        ]
+        stdout: StdioCollector {
+            id: detectOut
+            onStreamFinished: {
+                const parts = detectOut.text.trim().split(/\s+/)
+                root.grimAvailable = parts[0] === "1"
+                root.slurpAvailable = parts[1] === "1"
+            }
         }
     }
 
@@ -40,6 +56,7 @@ RowLayout {
         id: launchTimer
         interval: 250
         onTriggered: {
+            shotProc.command = [Theme.quickshellDir + "/screenshot.sh", root.pendingMode]
             shotProc.startDetached()
             resetState.start()
         }
@@ -50,17 +67,15 @@ RowLayout {
         interval: 1500
         onTriggered: {
             root.taking = false
-            root.message = "Select an area or press Escape"
+            root.message = root.pendingMode === "full"
+                ? "Saved to Pictures/Screenshots"
+                : "Select an area or press Escape"
             clearMessage.start()
         }
     }
 
     Process {
         id: shotProc
-        command: [
-            "sh", "-c",
-            "mkdir -p \"$HOME/Pictures/Screenshots\"; geometry=$(slurp -b '#00000020' -c '#ffffff' -s '#ffffff18' -w 2 -d); [ -n \"$geometry\" ] && grim -g \"$geometry\" \"$HOME/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png\""
-        ]
     }
 
     Timer {
@@ -71,7 +86,7 @@ RowLayout {
 
     Text {
         text: "󰹑"
-        color: root.available ? Theme.cyan : Theme.muted
+        color: root.grimAvailable ? Theme.cyan : Theme.muted
         font.family: Theme.fontFamily
         font.pixelSize: 16
     }
@@ -89,32 +104,42 @@ RowLayout {
         }
 
         Text {
-            text: root.message || (root.available ? "Capture selected area" : "Install grim and slurp")
-            color: root.available ? Theme.muted : Theme.yellow
+            text: root.message || (root.grimAvailable ? "Full screen or area" : "Install grim (and slurp)")
+            color: root.grimAvailable ? Theme.muted : Theme.yellow
             font.family: Theme.fontFamily
             font.pixelSize: 11
+            elide: Text.ElideRight
+            width: parent.width
         }
     }
 
-    Rectangle {
-        width: 70
-        height: 26
-        radius: 0
-        color: root.available ? Theme.cyan : Theme.border
+    Repeater {
+        model: [
+            { mode: "full", label: "Full", enabled: root.grimAvailable },
+            { mode: "area", label: "Area", enabled: root.grimAvailable && root.slurpAvailable }
+        ]
 
-        Text {
-            anchors.centerIn: parent
-            text: root.taking ? "…" : "Select"
-            color: root.available ? Theme.bg : Theme.muted
-            font.family: Theme.fontFamily
-            font.pixelSize: 10
-        }
+        Rectangle {
+            required property var modelData
+            width: 52
+            height: 26
+            radius: 0
+            color: modelData.enabled ? Theme.cyan : Theme.border
 
-        MouseArea {
-            anchors.fill: parent
-            enabled: root.available && !root.taking
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.takeArea()
+            Text {
+                anchors.centerIn: parent
+                text: root.taking && root.pendingMode === modelData.mode ? "…" : modelData.label
+                color: modelData.enabled ? Theme.bg : Theme.muted
+                font.family: Theme.fontFamily
+                font.pixelSize: 10
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                enabled: modelData.enabled && !root.taking
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.take(modelData.mode)
+            }
         }
     }
 }

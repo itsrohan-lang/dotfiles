@@ -11,7 +11,9 @@ Defined in [`mango/.config/mango/config.conf`](../mango/.config/mango/config.con
 | `Alt + Return` | Spawn `kitty` |
 | `Alt + Space` | Spawn `fuzzel` |
 | `Super + W` | Toggle Quickshell Wallpaper Picker (`open-wallpaper-picker.sh`) |
-| `Print` | Area screenshot to `~/Pictures/Screenshots/` (`screenshot-area.sh`) |
+| `Super + S` | Full-screen screenshot (`~/Pictures/Screenshots/` + clipboard, `screenshot.sh full`) |
+| `Super + Shift + S` | Area screenshot (`~/Pictures/Screenshots/` + clipboard, `screenshot.sh area`) |
+| `Print` | Area screenshot fallback (if keyboard has `Print`, `screenshot.sh area`) |
 | `Super + L` | Lock screen (`swaylock -f -c 101119`) |
 | `Super + Escape` | Open Fuzzel power menu (`~/.local/bin/powermenu`) |
 | `Super + R` | Reload MangoWM configuration (`reload_config`) |
